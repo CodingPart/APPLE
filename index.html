@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Update Simulation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .logo {
+            font-size: 72px;
+            margin-bottom: 20px;
+        }
+        .progress-container {
+            width: 300px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #007aff;
+            width: 0%;
+            transition: width 1s linear;
+        }
+        .text {
+            font-size: 18px;
+            text-align: center;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007aff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo"></div>
+    <div class="text">Softwareupdate wird installiert...</div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+    <button onclick="toggleFullscreen(this)">Vollbild</button>
+
+    <script>
+        let totalTime = 15 * 60; // 15 Minuten in Sekunden
+        let elapsed = 0;
+        const progressBar = document.getElementById('progress');
+        let wakeLock = null; // Variable für den Wake Lock
+
+        async function requestWakeLock() {
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                console.log('Wake Lock aktiviert: Bildschirm bleibt an.');
+            } catch (err) {
+                console.error('Wake Lock fehlgeschlagen:', err);
+                // Fallback: Nichts tun, wenn nicht unterstützt
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+                console.log('Wake Lock freigegeben.');
+            }
+        }
+
+        function updateProgress() {
+            elapsed++;
+            const percentage = (elapsed / totalTime) * 100;
+            progressBar.style.width = percentage + '%';
+
+            if (elapsed < totalTime) {
+                setTimeout(updateProgress, 1000); // Aktualisiere jede Sekunde
+            } else {
+                releaseWakeLock(); // Wake Lock am Ende freigeben
+                alert('Update abgeschlossen!'); // Optional: Nachricht am Ende
+            }
+        }
+
+        function toggleFullscreen(button) {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+            // Button ausblenden nach dem Klick
+            button.style.display = 'none';
+            // Wake Lock aktivieren
+            requestWakeLock();
+        }
+
+        // Starte den Timer
+        updateProgress();
+    </script>
+</body>
+</html>
